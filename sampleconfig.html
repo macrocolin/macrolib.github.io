@@ -5,40 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>临床药动学和药效学采样配置</title>
 <style>
+  /* ========================================
+     设计令牌 (Design Tokens)
+     基于 macrolib.com 风格规范
+     ======================================== */
   :root {
+    /* 主色调 */
     --color-primary: #206ea7;
     --color-primary-light: rgba(32,110,167,0.15);
     --color-link: #206ea7;
 
-    --color-book:      #077b70;
-    --color-chapter:   #af4d0d;
-    --color-page:      #206ea7;
-    --color-draft:     #7e50b1;
-    --color-bookshelf: #a94747;
+    /* 语义色（BookStack 映射） */
+    --color-book:      #077b70;   /* teal   → 成功/主要操作 */
+    --color-chapter:   #af4d0d;   /* orange → 警告/次要操作 */
+    --color-page:      #206ea7;   /* blue   → 信息/分类A */
+    --color-draft:     #7e50b1;   /* purple → 草稿/分类B */
+    --color-bookshelf: #a94747;   /* red    → 危险/删除 */
 
-    --color-positive: #0f7d15;
-    --color-negative: #ab0f0e;
-    --color-warning:  #cf4d03;
-    --color-info:     #0288D1;
+    /* 状态色 */
+    --color-positive: #0f7d15;   /* 成功 */
+    --color-negative: #ab0f0e;   /* 错误/删除 */
+    --color-warning:  #cf4d03;   /* 警告 */
+    --color-info:     #0288D1;   /* 信息 */
 
+    /* 背景与文字 */
     --bg-body: #f5f5f5;
     --bg-card: #ffffff;
     --text-primary: #444;
     --text-muted: #777;
     --text-heading: #222;
 
+    /* 字体 */
     --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Oxygen, Ubuntu,
                  Roboto, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
     --font-code: "Lucida Console", "DejaVu Sans Mono", "Ubuntu Mono", Monaco, monospace;
 
+    /* 圆角 */
     --radius-s: 3px;
     --radius-m: 4px;
     --radius-l: 8px;
 
+    /* 阴影 */
     --shadow-card: 0 1px 6px -1px rgba(0,0,0,0.1);
     --shadow-sub:  0 1px 3px 0 rgba(0,0,0,0.1);
   }
 
+  /* ========================================
+     全局重置与基础样式
+     ======================================== */
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -53,6 +67,9 @@
 
   .container { max-width: 1300px; margin: 0 auto; }
 
+  /* ========================================
+     页面头部
+     ======================================== */
   header {
     margin-bottom: 24px;
     padding: 18px 22px;
@@ -72,6 +89,9 @@
     font-size: 0.85rem;
   }
 
+  /* ========================================
+     面板组件 (Panel)
+     ======================================== */
   .panel {
     background: var(--bg-card);
     padding: 20px;
@@ -104,6 +124,9 @@
     background: var(--color-primary);
   }
 
+  /* ========================================
+     表单组件
+     ======================================== */
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -136,7 +159,8 @@
     margin-left: 4px;
   }
 
-  select, input[type="text"] {
+  /* 输入框样式 */
+  select, input[type="text"], textarea {
     padding: 7px 12px;
     border: 1px solid #ddd;
     border-radius: var(--radius-m);
@@ -147,18 +171,20 @@
     width: 100%;
     transition: border-color ease-in-out 120ms, box-shadow ease-in-out 120ms;
   }
-  select:focus, input[type="text"]:focus {
+  select:focus, input[type="text"]:focus, textarea:focus {
     outline: none;
     border-color: var(--color-primary);
     box-shadow: 0 0 0 2px var(--color-primary-light);
   }
 
+  /* "其他"选项的补充输入框 */
   .other-input {
     margin-top: 6px;
     display: none;
   }
   .other-input.visible { display: block; }
 
+  /* 条件显示的表单组 */
   .conditional { display: none; }
   .conditional.visible {
     display: block;
@@ -169,12 +195,23 @@
     to { opacity: 1; }
   }
 
+  /* ========================================
+     布局组件
+     ======================================== */
+  /* 三栏布局 */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  /* 两栏布局 */
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
 
+  /* 子面板 */
   .sub-panel {
     background: #fafafa;
     border: 1px solid #eee;
@@ -183,6 +220,7 @@
     padding: 16px 18px;
   }
   .sub-panel.purple { border-left-color: var(--color-draft); }
+  .sub-panel.blue   { border-left-color: var(--color-page); }
   .sub-panel-title {
     font-size: 0.9rem;
     font-weight: 600;
@@ -201,31 +239,11 @@
   }
   .badge-teal   { background: var(--color-book); }
   .badge-purple { background: var(--color-draft); }
+  .badge-blue   { background: var(--color-page); }
 
-  /* 提示条 */
-  .design-hint {
-    margin-top: 8px;
-    padding: 6px 10px;
-    background: var(--color-primary-light);
-    border-left: 3px solid var(--color-primary);
-    border-radius: var(--radius-s);
-    font-size: 0.8rem;
-    color: var(--text-primary);
-    display: none;
-  }
-  .design-hint.visible { display: block; }
-  .design-hint .hint-label {
-    color: var(--color-primary);
-    font-weight: 600;
-    margin-right: 4px;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    margin: 24px 0;
-  }
+  /* ========================================
+     按钮组件
+     ======================================== */
   button {
     text-decoration: none;
     font-size: 0.85rem;
@@ -265,6 +283,7 @@
     color: var(--color-primary);
     filter: none;
   }
+  /* 复制/保存按钮样式 */
   .btn-copy {
     background: var(--color-book);
     color: #fff;
@@ -276,9 +295,22 @@
     background: var(--color-positive);
     border-color: var(--color-positive);
   }
+  /* 运行按钮（主色调，居中显示） */
+  .btn-run {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+    padding: 10px 32px;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
 
-  .output-panel { display: none; }
-  .output-panel.visible { display: block; }
+  /* ========================================
+     输出面板
+     ======================================== */
+  .output-panel {
+    display: block;
+  }
   .output-header {
     display: flex;
     justify-content: space-between;
@@ -299,6 +331,9 @@
     border: 1px solid #1e1e1e;
   }
 
+  /* ========================================
+     Toast 提示
+     ======================================== */
   .toast {
     position: fixed;
     top: 24px;
@@ -320,6 +355,21 @@
     transform: translateY(0);
   }
 
+  /* ========================================
+     运行按钮容器
+     ======================================== */
+  .run-container {
+    display: flex;
+    justify-content: center;
+    margin: 32px 0 24px;
+  }
+
+  /* ========================================
+     响应式布局
+     ======================================== */
+  @media (max-width: 960px) {
+    .three-col { grid-template-columns: 1fr; }
+  }
   @media (max-width: 768px) {
     .two-col, .form-row { grid-template-columns: 1fr; }
     header h1 { font-size: 1.4rem; }
@@ -328,19 +378,25 @@
 </head>
 <body>
 <div class="container">
+  <!-- ========================================
+       页面头部
+       ======================================== -->
   <header>
     <h1>临床药动学和药效学采样配置</h1>
     <p>Clinical Pharmacokinetic &amp; Pharmacodynamic Sampling Configuration</p>
   </header>
 
-  <!-- S Panel：研究设计 -->
+  <!-- ========================================
+       S Panel：研究设计 Design
+       包含：研究目的、研究人群、研究设计
+       ======================================== -->
   <section class="panel panel-info">
     <div class="panel-title">
       <span class="badge">S</span>
       研究设计 Design
     </div>
-    <div class="two-col">
-      <!-- 左侧：研究目的 -->
+    <div class="three-col">
+      <!-- 左：研究目的 -->
       <div class="sub-panel">
         <div class="sub-panel-title">
           <span class="badge badge-teal">O</span>
@@ -366,14 +422,34 @@
         </div>
       </div>
 
-      <!-- 右侧：研究设计 + 给药频率 -->
+      <!-- 中：研究人群 -->
+      <div class="sub-panel blue">
+        <div class="sub-panel-title">
+          <span class="badge badge-blue">P</span>
+          研究人群
+        </div>
+        <div class="form-group">
+          <label>研究人群 <span class="param-name">(StudyPopulation)</span></label>
+          <select id="studyPopulation">
+            <option value="">-- 请选择 --</option>
+            <option value="Healthy Volunteers">健康志愿者（Healthy Volunteers）</option>
+            <option value="Patients">患者（Patients）</option>
+          </select>
+          <!-- 患者时显示患病情况输入 -->
+          <div class="form-group conditional" id="populationDescGroup" style="margin-top:14px;">
+            <label>患病情况 <span class="hint">（例如：肝功能不全、晚期实体瘤）</span></label>
+            <input type="text" id="populationDesc" placeholder="例如：肝功能不全患者、晚期实体瘤患者">
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：研究设计 -->
       <div class="sub-panel purple">
         <div class="sub-panel-title">
           <span class="badge badge-purple">D</span>
-          研究设计与频率
+          研究设计
         </div>
-
-        <div class="form-group" style="margin-bottom:14px;">
+        <div class="form-group">
           <label>研究设计 <span class="param-name">(Design)</span></label>
           <select id="design">
             <option value="">-- 请选择 --</option>
@@ -384,44 +460,28 @@
             <option value="Other">其他（Other）</option>
           </select>
           <input type="text" id="designOther" class="other-input" placeholder="请输入其他研究设计描述">
-          <div class="design-hint" id="designHint">
-            <span class="hint-label">推荐：</span>
-            <span id="designHintText"></span>
-          </div>
-        </div>
-
-        <div class="form-group conditional" id="frequencyGroup">
-          <label>给药频率 <span class="param-name">(Frequency)</span></label>
-          <select id="frequency">
-            <option value="">-- 请选择 --</option>
-            <option value="QD">每日一次（QD）</option>
-            <option value="BID">每日二次（BID）</option>
-            <option value="TID">每日三次（TID）</option>
-            <option value="QW">每周一次（QW）</option>
-            <option value="Q2W">每两周一次（Q2W）</option>
-            <option value="Q3W">每三周一次（Q3W）</option>
-            <option value="Other">其他（Other）</option>
-          </select>
-          <input type="text" id="frequencyOther" class="other-input" placeholder="例如：负荷剂量 + 维持剂量">
         </div>
       </div>
     </div>
   </section>
 
-  <!-- B Panel：核心参数 -->
+  <!-- ========================================
+       B Panel：药物参数 Parameter
+       包含：药物类型、给药途径、先验信息
+       ======================================== -->
   <section class="panel">
     <div class="panel-title">
       <span class="badge">B</span>
-      核心参数 Core Parameters
+      药物参数 Parameter
     </div>
-    <div class="two-col">
+    <div class="three-col">
+      <!-- 左：药物类型 -->
       <div class="sub-panel">
         <div class="sub-panel-title">
           <span class="badge badge-teal">T</span>
-          药物与给药
+          药物类型
         </div>
-
-        <div class="form-group" style="margin-bottom:14px;">
+        <div class="form-group">
           <label>分子类型 <span class="param-name">(MoleculeType)</span></label>
           <select id="moleculeType">
             <option value="">-- 请选择 --</option>
@@ -444,8 +504,15 @@
           </select>
           <input type="text" id="moleculeTypeOther" class="other-input" placeholder="请输入其他分子类型描述">
         </div>
+      </div>
 
-        <div class="form-group" style="margin-bottom:14px;">
+      <!-- 中：给药途径 -->
+      <div class="sub-panel blue">
+        <div class="sub-panel-title">
+          <span class="badge badge-blue">R</span>
+          给药途径
+        </div>
+        <div class="form-group">
           <label>给药途径 <span class="param-name">(Route)</span></label>
           <select id="route">
             <option value="">-- 请选择 --</option>
@@ -469,12 +536,20 @@
           <input type="text" id="routeOther" class="other-input" placeholder="请输入其他给药途径描述">
         </div>
 
-        <div class="form-group conditional" id="infusionGroup">
+        <!-- 静脉输注时显示 -->
+        <div class="form-group conditional" id="infusionGroup" style="margin-top:14px;">
           <label>静脉输注方式 <span class="hint">（例如静脉输注时间）</span></label>
           <input type="text" id="infusionMethod" placeholder="例如：输注时间 2h">
         </div>
+
+        <!-- 口服时显示 -->
+        <div class="form-group conditional" id="oralGroup" style="margin-top:14px;">
+          <label>口服方式 <span class="hint">（例如餐前餐后）</span></label>
+          <input type="text" id="oralMethod" placeholder="例如：餐前30分钟、餐后2小时">
+        </div>
       </div>
 
+      <!-- 右：先验信息 -->
       <div class="sub-panel purple">
         <div class="sub-panel-title">
           <span class="badge badge-purple">R</span>
@@ -486,6 +561,7 @@
           <input type="text" id="thalf" placeholder="例如：12h">
         </div>
 
+        <!-- 非静脉给药时显示 -->
         <div class="form-group conditional" id="tmaxGroup">
           <label>预期达峰时间 <span class="param-name">(TMAX)</span></label>
           <input type="text" id="tmax" placeholder="例如：2h">
@@ -494,106 +570,126 @@
     </div>
   </section>
 
-  <!-- C Panel：可选约束条件 -->
+  <!-- ========================================
+       C Panel：其他
+       通用输入框，用于补充说明
+       ======================================== -->
   <section class="panel panel-warning">
     <div class="panel-title">
       <span class="badge" style="background: var(--color-chapter);">C</span>
-      可选约束条件 Optional Constraints
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>特殊人群 <span class="param-name">(SpecialPop)</span></label>
-        <input type="text" id="specialPop" placeholder="例如：肝功能不全、肾功能不全、儿童、老年人、孕妇、肿瘤">
-      </div>
-
-      <div class="form-group conditional" id="foodEffectGroup">
-        <label>食物影响 <span class="param-name">(FoodEffect)</span></label>
-        <input type="text" id="foodEffect" placeholder="例如：空腹、餐后2小时">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>采血时间窗 <span class="param-name">(Window)</span></label>
-        <input type="text" id="window" placeholder="例如：早期点（<1h）：±1-2min；中期点（1-12h）：±5-15min；晚期点（>24h）：±1-2h">
-      </div>
-
-      <div class="form-group">
-        <label>可行性 <span class="param-name">(Feasibility)</span></label>
-        <input type="text" id="feasibility" placeholder="例如：夜间采样、门诊时间、受试者留院时间、是否住院采样、是否有夜间值班">
-      </div>
+      其他
     </div>
 
     <div class="form-row single">
       <div class="form-group">
         <label>其他 <span class="param-name">(Other)</span></label>
-        <input type="text" id="otherConstraints" placeholder="请输入其他约束条件或补充说明">
+        <input type="text" id="otherConstraints" placeholder="例如：采血时间窗、夜间采样、门诊时间、受试者留院时间、是否住院采样、是否有夜间值班">
       </div>
     </div>
   </section>
 
-  <div class="actions">
-    <button class="btn-secondary" id="resetBtn">重置</button>
-    <button class="btn-primary" id="submitBtn">提交</button>
-  </div>
-
+  <!-- ========================================
+       用户输入 User Input
+       实时显示JSON格式的配置数据
+       ======================================== -->
   <section class="panel panel-success output-panel" id="outputPanel">
     <div class="output-header">
       <div class="panel-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
         <span class="badge" style="background: var(--color-book);">JSON</span>
-        JSON 输出
+        用户输入 User Input
       </div>
       <button class="btn-copy" id="copyBtn">复制 JSON</button>
     </div>
     <pre id="jsonOutput"></pre>
   </section>
+
+  <!-- ========================================
+       系统提示词 System Prompt
+       独立面板，用于输入系统提示词
+       ======================================== -->
+  <section class="panel" style="border-left-color: var(--color-draft);">
+    <div class="output-header">
+      <div class="panel-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+        <span class="badge" style="background: var(--color-draft);">P</span>
+        系统提示词 System Prompt
+      </div>
+      <button class="btn-copy" id="savePromptBtn">保存PROMPT</button>
+    </div>
+    <textarea id="systemPrompt" rows="10" placeholder="请输入系统提示词..." style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: var(--radius-m); font-family: var(--font-body); font-size: 0.9rem; color: var(--text-primary); resize: vertical; min-height: 150px; transition: border-color ease-in-out 120ms, box-shadow ease-in-out 120ms;"></textarea>
+  </section>
+
+  <!-- ========================================
+       运行按钮（仅展示，无实际功能）
+       ======================================== -->
+  <div class="run-container">
+    <button class="btn-run" id="runBtn">运行</button>
+  </div>
 </div>
 
+<!-- Toast 提示 -->
 <div class="toast" id="toast">已复制到剪贴板</div>
 
 <script>
-  // Objective → 推荐 Design 映射（基于临床研究经验）
+  /* ========================================
+     配置数据
+     ======================================== */
+  
+  /**
+   * 研究目的 → 适用研究设计映射
+   * 基于临床研究经验，不同研究目的有推荐的设计类型
+   */
   const OBJECTIVE_DESIGN_MAP = {
-    'PK Characterization':       { designs: ['SAD', 'MAD', 'Crossover', 'Parallel'], hint: 'PK表征通常采用单/多剂量递增或交叉/平行设计' },
-    'PD Characterization':       { designs: ['SAD', 'MAD', 'Crossover', 'Parallel'], hint: 'PD表征通常采用单/多剂量递增或交叉/平行设计' },
-    'Biomarker':                 { designs: ['SAD', 'MAD', 'Crossover', 'Parallel'], hint: '生物标记物研究通常采用单/多剂量递增或交叉/平行设计' },
-    'Food Effect':               { designs: ['Crossover', 'Parallel'], hint: '食物影响研究通常采用交叉设计（首选）或平行设计' },
-    'Drug-Drug Interaction':     { designs: ['Crossover', 'Parallel'], hint: '药物相互作用研究通常采用交叉设计或平行设计' },
-    'QT Prolongation':           { designs: ['Crossover', 'Parallel'], hint: 'QT延长研究（如TQT）通常采用交叉设计或平行设计' },
-    'Bioequivalence':            { designs: ['Crossover', 'Parallel'], hint: '生物等效性研究通常采用交叉设计（首选）或平行设计' },
-    'Dose-Response':             { designs: ['Parallel', 'MAD'], hint: '剂量-效应研究通常采用平行设计（不同剂量组）或多剂量递增' },
-    'Population PK':             { designs: ['SAD', 'MAD', 'Crossover', 'Parallel'], hint: '群体PK研究可整合多种设计数据' },
-    'Drug Monitor':              { designs: ['SAD', 'MAD', 'Parallel'], hint: '治疗药物监测通常采用单/多剂量或平行设计' },
-    'Other':                     { designs: ['SAD', 'MAD', 'Crossover', 'Parallel'], hint: '请根据研究需求选择合适的研究设计' }
+    'PK Characterization':       ['SAD', 'MAD', 'Crossover', 'Parallel'],
+    'PD Characterization':       ['SAD', 'MAD', 'Crossover', 'Parallel'],
+    'Biomarker':                 ['SAD', 'MAD', 'Crossover', 'Parallel'],
+    'Food Effect':               ['Crossover', 'Parallel'],      // 食物影响：交叉或平行
+    'Drug-Drug Interaction':     ['Crossover', 'Parallel'],      // 药物相互作用：交叉或平行
+    'QT Prolongation':           ['Crossover', 'Parallel'],      // QT延长：交叉或平行
+    'Bioequivalence':            ['Crossover', 'Parallel'],      // 生物等效性：交叉或平行
+    'Dose-Response':             ['Parallel', 'MAD'],            // 剂量-效应：平行或多剂量递增
+    'Population PK':             ['SAD', 'MAD', 'Crossover', 'Parallel'],
+    'Drug Monitor':              ['SAD', 'MAD', 'Parallel'],
+    'Other':                     ['SAD', 'MAD', 'Crossover', 'Parallel']
   };
 
-  // Design 选项的中文标签（用于提示显示）
-  const DESIGN_LABELS = {
-    'SAD': '单剂量递增',
-    'MAD': '多剂量递增',
-    'Crossover': '交叉给药',
-    'Parallel': '平行给药',
-    'Other': '其他'
+  /**
+   * 研究设计选项的中文显示文本
+   */
+  const DESIGN_TEXT = {
+    'SAD': '单剂量递增（SAD）',
+    'MAD': '多剂量递增（MAD）',
+    'Crossover': '交叉给药（Crossover）',
+    'Parallel': '平行给药（Parallel）',
+    'Other': '其他（Other）'
   };
 
+  /* ========================================
+     DOM 元素引用
+     ======================================== */
   const objective = document.getElementById('objective');
   const objectiveOther = document.getElementById('objectiveOther');
+  const studyPopulation = document.getElementById('studyPopulation');
+  const populationDescGroup = document.getElementById('populationDescGroup');
+  const populationDesc = document.getElementById('populationDesc');
   const design = document.getElementById('design');
   const designOther = document.getElementById('designOther');
-  const designHint = document.getElementById('designHint');
-  const designHintText = document.getElementById('designHintText');
   const moleculeType = document.getElementById('moleculeType');
   const moleculeTypeOther = document.getElementById('moleculeTypeOther');
   const route = document.getElementById('route');
   const routeOther = document.getElementById('routeOther');
   const infusionGroup = document.getElementById('infusionGroup');
-  const frequencyGroup = document.getElementById('frequencyGroup');
-  const frequency = document.getElementById('frequency');
-  const frequencyOther = document.getElementById('frequencyOther');
+  const oralGroup = document.getElementById('oralGroup');
   const tmaxGroup = document.getElementById('tmaxGroup');
-  const foodEffectGroup = document.getElementById('foodEffectGroup');
 
+  /* ========================================
+     工具函数
+     ======================================== */
+
+  /**
+   * 切换"其他"选项的补充输入框显示/隐藏
+   * @param {HTMLSelectElement} selectEl - 下拉框元素
+   * @param {HTMLInputElement} inputEl - 补充输入框元素
+   */
   function toggleOther(selectEl, inputEl) {
     if (selectEl.value === 'Other') {
       inputEl.classList.add('visible');
@@ -603,94 +699,112 @@
     }
   }
 
-  // 根据 Objective 更新 Design 的可用选项和推荐提示
+  /**
+   * 显示 Toast 提示
+   * @param {string} msg - 提示消息
+   */
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  /* ========================================
+     条件联动逻辑
+     ======================================== */
+
+  /**
+   * 根据研究目的更新研究设计的可用选项
+   * 自动过滤不适用的设计类型
+   */
   function updateDesignByObjective() {
     const objVal = objective.value;
-    const mapping = OBJECTIVE_DESIGN_MAP[objVal];
-
-    // 保存当前 Design 选项
+    const allowedDesigns = OBJECTIVE_DESIGN_MAP[objVal];
     const currentDesign = design.value;
 
-    // 重建 Design 下拉选项
+    // 清空现有选项
     design.innerHTML = '<option value="">-- 请选择 --</option>';
 
-    if (mapping) {
-      mapping.designs.forEach(d => {
+    if (allowedDesigns) {
+      // 添加允许的设计选项
+      allowedDesigns.forEach(d => {
         const opt = document.createElement('option');
         opt.value = d;
-        opt.textContent = getDesignText(d);
+        opt.textContent = DESIGN_TEXT[d];
         design.appendChild(opt);
       });
-      // 始终追加"其他"选项（如果不在列表中）
-      if (!mapping.designs.includes('Other')) {
+      // 确保"其他"选项始终存在
+      if (!allowedDesigns.includes('Other')) {
         const opt = document.createElement('option');
         opt.value = 'Other';
-        opt.textContent = '其他（Other）';
+        opt.textContent = DESIGN_TEXT['Other'];
         design.appendChild(opt);
       }
 
-      // 显示推荐提示
-      designHintText.textContent = mapping.hint;
-      designHint.classList.add('visible');
-
-      // 如果当前选中的 Design 不在新列表中，清空
-      if (currentDesign && !mapping.designs.includes(currentDesign) && currentDesign !== 'Other') {
+      // 如果当前选中的设计不在新列表中，清空选择
+      if (currentDesign && !allowedDesigns.includes(currentDesign) && currentDesign !== 'Other') {
         design.value = '';
         designOther.value = '';
         designOther.classList.remove('visible');
-        frequencyGroup.classList.remove('visible');
-        frequency.value = '';
-        frequencyOther.value = '';
-        frequencyOther.classList.remove('visible');
       } else if (currentDesign) {
         design.value = currentDesign;
       }
     } else {
-      // 未选择 Objective，恢复全部选项
+      // 未选择研究目的时，显示所有选项
       ['SAD', 'MAD', 'Crossover', 'Parallel', 'Other'].forEach(d => {
         const opt = document.createElement('option');
         opt.value = d;
-        opt.textContent = getDesignText(d);
+        opt.textContent = DESIGN_TEXT[d];
         design.appendChild(opt);
       });
-      designHint.classList.remove('visible');
     }
   }
 
-  function getDesignText(value) {
-    const map = {
-      'SAD': '单剂量递增（SAD）',
-      'MAD': '多剂量递增（MAD）',
-      'Crossover': '交叉给药（Crossover）',
-      'Parallel': '平行给药（Parallel）',
-      'Other': '其他（Other）'
-    };
-    return map[value] || value;
-  }
+  /* ========================================
+     事件监听
+     ======================================== */
 
+  // 研究目的变化时，更新研究设计选项
   objective.addEventListener('change', () => {
     toggleOther(objective, objectiveOther);
     updateDesignByObjective();
+  });
 
-    // 食物影响字段显示逻辑
-    if (objective.value && objective.value !== 'Food Effect') {
-      foodEffectGroup.classList.add('visible');
+  // 研究人群变化时，控制患病情况输入框显示
+  studyPopulation.addEventListener('change', () => {
+    if (studyPopulation.value === 'Patients') {
+      populationDescGroup.classList.add('visible');
     } else {
-      foodEffectGroup.classList.remove('visible');
-      document.getElementById('foodEffect').value = '';
+      populationDescGroup.classList.remove('visible');
+      populationDesc.value = '';
     }
   });
 
+  // 分子类型变化时，控制"其他"输入框
   moleculeType.addEventListener('change', () => toggleOther(moleculeType, moleculeTypeOther));
 
+  // 给药途径变化时，控制条件输入框
   route.addEventListener('change', () => {
     toggleOther(route, routeOther);
+    
+    // 静脉输注时显示输注方式
     if (route.value === 'Intravenous Infusion') {
       infusionGroup.classList.add('visible');
     } else {
       infusionGroup.classList.remove('visible');
       document.getElementById('infusionMethod').value = '';
     }
+    
+    // 口服时显示口服方式
+    if (route.value === 'Per os') {
+      oralGroup.classList.add('visible');
+    } else {
+      oralGroup.classList.remove('visible');
+      document.getElementById('oralMethod').value = '';
+    }
+    
+    // 非静脉给药时显示达峰时间
     if (route.value && route.value !== 'Intravenous Bolus' && route.value !== 'Intravenous Infusion') {
       tmaxGroup.classList.add('visible');
     } else {
@@ -699,37 +813,21 @@
     }
   });
 
-  design.addEventListener('change', () => {
-    toggleOther(design, designOther);
-    if (design.value === 'MAD') {
-      frequencyGroup.classList.add('visible');
-    } else {
-      frequencyGroup.classList.remove('visible');
-      frequency.value = '';
-      frequencyOther.value = '';
-      frequencyOther.classList.remove('visible');
-    }
-  });
+  // 研究设计变化时，控制"其他"输入框
+  design.addEventListener('change', () => toggleOther(design, designOther));
 
-  frequency.addEventListener('change', () => toggleOther(frequency, frequencyOther));
+  /* ========================================
+     JSON 输出逻辑
+     ======================================== */
 
-  // 重置
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    if (!confirm('确定要重置所有配置吗？')) return;
-    document.querySelectorAll('select').forEach(s => s.value = '');
-    document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
-    document.querySelectorAll('.other-input').forEach(i => i.classList.remove('visible'));
-    document.querySelectorAll('.conditional').forEach(c => c.classList.remove('visible'));
-    designHint.classList.remove('visible');
-    document.getElementById('outputPanel').classList.remove('visible');
-    // 恢复 Design 全部选项
-    updateDesignByObjective();
-  });
-
-  // 提交
-  document.getElementById('submitBtn').addEventListener('click', () => {
+  /**
+   * 实时更新 JSON 输出
+   * 收集所有表单数据并格式化为 JSON
+   */
+  function updateJsonOutput() {
     const result = {};
 
+    // 研究目的
     if (objective.value) {
       result.Objective = objective.value === 'Other' ? objectiveOther.value.trim() : objective.value;
       if (objective.value === 'Other' && objectiveOther.value.trim()) {
@@ -737,6 +835,14 @@
       }
     }
 
+    // 研究人群
+    if (studyPopulation.value) {
+      result.StudyPopulation = studyPopulation.value;
+      const popDesc = populationDesc.value.trim();
+      if (popDesc) result.PopulationDesc = popDesc;
+    }
+
+    // 研究设计
     if (design.value) {
       result.Design = design.value === 'Other' ? designOther.value.trim() : design.value;
       if (design.value === 'Other' && designOther.value.trim()) {
@@ -744,13 +850,7 @@
       }
     }
 
-    if (frequency.value) {
-      result.Frequency = frequency.value === 'Other' ? frequencyOther.value.trim() : frequency.value;
-      if (frequency.value === 'Other' && frequencyOther.value.trim()) {
-        result.FrequencyOther = frequencyOther.value.trim();
-      }
-    }
-
+    // 分子类型
     if (moleculeType.value) {
       result.MoleculeType = moleculeType.value === 'Other' ? moleculeTypeOther.value.trim() : moleculeType.value;
       if (moleculeType.value === 'Other' && moleculeTypeOther.value.trim()) {
@@ -758,6 +858,7 @@
       }
     }
 
+    // 给药途径
     if (route.value) {
       result.Route = route.value === 'Other' ? routeOther.value.trim() : route.value;
       if (route.value === 'Other' && routeOther.value.trim()) {
@@ -765,43 +866,94 @@
       }
     }
 
+    // 静脉输注方式
     const infusionMethod = document.getElementById('infusionMethod').value.trim();
     if (infusionMethod) result.InfusionMethod = infusionMethod;
 
+    // 口服方式
+    const oralMethod = document.getElementById('oralMethod').value.trim();
+    if (oralMethod) result.OralMethod = oralMethod;
+
+    // 预期半衰期
     const thalf = document.getElementById('thalf').value.trim();
     if (thalf) result.THALF = thalf;
 
+    // 预期达峰时间
     const tmax = document.getElementById('tmax').value.trim();
     if (tmax) result.TMAX = tmax;
 
-    const specialPop = document.getElementById('specialPop').value.trim();
-    if (specialPop) result.SpecialPop = specialPop;
-
-    const foodEffect = document.getElementById('foodEffect').value.trim();
-    if (foodEffect) result.FoodEffect = foodEffect;
-
-    const windowVal = document.getElementById('window').value.trim();
-    if (windowVal) result.Window = windowVal;
-
-    const feasibility = document.getElementById('feasibility').value.trim();
-    if (feasibility) result.Feasibility = feasibility;
-
+    // 其他约束
     const otherConstraints = document.getElementById('otherConstraints').value.trim();
     if (otherConstraints) result.Other = otherConstraints;
 
+    // 更新显示
     const jsonStr = JSON.stringify(result, null, 2);
     document.getElementById('jsonOutput').textContent = jsonStr;
-    document.getElementById('outputPanel').classList.add('visible');
-    document.getElementById('outputPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // 监听所有输入变化，实时更新 JSON
+  document.querySelectorAll('select, input[type="text"]').forEach(el => {
+    el.addEventListener('change', updateJsonOutput);
+    el.addEventListener('input', updateJsonOutput);
   });
 
-  // 复制
+  // 页面加载时显示初始 JSON
+  updateJsonOutput();
+
+  /* ========================================
+     初始化默认值
+     ======================================== */
+  
+  /**
+   * 设置初始配置值
+   * 用于演示或预设场景
+   */
+  function initializeDefaults() {
+    // 研究目的
+    objective.value = 'PK Characterization';
+    updateDesignByObjective();
+    
+    // 研究人群
+    studyPopulation.value = 'Patients';
+    populationDescGroup.classList.add('visible');
+    populationDesc.value = '晚期实体瘤';
+    
+    // 研究设计
+    design.value = 'MAD';
+    
+    // 分子类型
+    moleculeType.value = 'Antibody-Drug Conjugates';
+    
+    // 给药途径
+    route.value = 'Intravenous Infusion';
+    infusionGroup.classList.add('visible');
+    document.getElementById('infusionMethod').value = '输注时间为1小时';
+    
+    // 先验信息
+    document.getElementById('thalf').value = '约600小时';
+    
+    // 其他
+    document.getElementById('otherConstraints').value = '采血时间窗：早期 +- 1m；中期+-30m；后期+-24h。';
+    
+    // 更新 JSON 输出
+    updateJsonOutput();
+  }
+  
+  // 执行初始化
+  initializeDefaults();
+
+  /* ========================================
+     按钮事件
+     ======================================== */
+
+  // 复制 JSON 按钮
   document.getElementById('copyBtn').addEventListener('click', async () => {
     const text = document.getElementById('jsonOutput').textContent;
     const btn = document.getElementById('copyBtn');
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
+      // 降级方案：使用传统方法复制
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -818,12 +970,8 @@
     }, 2000);
   });
 
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2000);
-  }
+  // 保存 PROMPT 按钮（仅展示，无实际功能）
+  // 如需实现保存功能，可在此添加逻辑
 </script>
 </body>
 </html>
